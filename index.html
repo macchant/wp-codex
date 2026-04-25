@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>WP Codex - Dark Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── J-ROCK / STAGE LIGHTING AESTHETIC ── */
+:root {
+  --bg: #07070a;
+  --surface: #111116;
+  --surface-lifted: #1a1a24;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-hover: rgba(255, 42, 109, 0.4);
+  
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+  
+  /* Electric Pink & Cyan */
+  --accent: #ff2a6d; 
+  --accent-hover: #ff5e93;
+  --accent-glow: rgba(255, 42, 109, 0.2);
+  --cyan: #05d9e8;
+  --cyan-glow: rgba(5, 217, 232, 0.2);
+  
+  --success: #01ffc3;
+  --danger: #ff003c;
+  
+  --font-sans: 'Outfit', sans-serif;
+  --font-mono: 'Fira Code', monospace;
+  
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { 
+  background: var(--bg); color: var(--text-main); 
+  font-family: var(--font-sans); line-height: 1.6; 
+  -webkit-font-smoothing: antialiased;
+  background-image: 
+    radial-gradient(circle at 15% 50%, var(--accent-glow), transparent 25%),
+    radial-gradient(circle at 85% 30%, var(--cyan-glow), transparent 25%);
+  background-attachment: fixed;
+}
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; }
+::selection { background: var(--accent); color: white; }
+
+/* ── CUSTOM SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--surface-lifted); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+/* ── HEADER ── */
+header {
+  background: rgba(17, 17, 22, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100; padding: 1.2rem 5%;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { 
+  font-size: 1.4rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.brand span { color: var(--cyan); font-weight: 300;}
+.brand-icon { 
+  width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--cyan)); 
+  border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; 
+  color: white; font-size: 18px; box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.search-container { position: relative; width: 450px; max-width: 100%; }
+.search-input {
+  width: 100%; padding: 0.85rem 1.2rem 0.85rem 2.8rem;
+  border: 1px solid var(--border); border-radius: 100px;
+  font-size: 0.9rem; background: rgba(0,0,0,0.2); color: var(--text-main);
+  transition: all 0.3s var(--ease-smooth); outline: none;
+  font-family: var(--font-mono); letter-spacing: 0.05em;
+}
+.search-input:focus { 
+  border-color: var(--cyan); 
+  box-shadow: 0 0 20px var(--cyan-glow); 
+  background: var(--surface);
+}
+.search-icon { position: absolute; left: 1.2rem; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+/* ── LAYOUT ── */
+.container { display: flex; max-width: 1600px; margin: 0 auto; min-height: calc(100vh - 160px); }
+
+/* ── SIDEBAR (PLAYLIST / FILTERS) ── */
+.sidebar {
+  width: 280px; border-right: 1px solid var(--border);
+  padding: 2.5rem 1.5rem; flex-shrink: 0; position: sticky; top: 76px; height: calc(100vh - 76px); overflow-y: auto;
+}
+.filter-title { 
+  font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; 
+  text-transform: uppercase; letter-spacing: 0.15em; color: var(--cyan); margin-bottom: 1.5rem; 
+}
+.category-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.cat-btn {
+  display: flex; align-items: center; justify-content: space-between;
+  width: 100%; padding: 0.8rem 1rem; background: transparent;
+  border: 1px solid transparent; border-radius: 8px;
+  color: var(--text-muted); font-size: 0.9rem; font-weight: 600;
+  transition: all 0.3s var(--ease-smooth); text-align: left;
+}
+.cat-btn:hover { background: var(--surface-lifted); color: var(--text-main); transform: translateX(4px); }
+.cat-btn.active { 
+  background: linear-gradient(90deg, var(--accent-glow), transparent); 
+  border-left: 3px solid var(--accent); color: var(--text-main); 
+  border-radius: 0 8px 8px 0;
+}
+.cat-count { 
+  background: var(--surface); color: var(--text-muted); padding: 2px 10px; 
+  border-radius: 100px; font-family: var(--font-mono); font-size: 0.7rem; font-weight: 600; border: 1px solid var(--border);
+}
+.cat-btn.active .cat-count { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* ── MAIN CONTENT ── */
+.main-content { flex: 1; padding: 3rem 4rem; }
+.page-header { margin-bottom: 3rem; }
+.page-title { 
+  font-size: 2.8rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.5rem; 
+  letter-spacing: -0.02em;
+}
+.page-desc { color: var(--text-muted); font-size: 1.1rem; max-width: 600px; }
+
+/* ── GRID & CARDS ── */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(400px, 1fr)); gap: 2rem; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; overflow: hidden; transition: all 0.4s var(--ease-bounce);
+  display: flex; flex-direction: column; position: relative;
+}
+.card::before {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--cyan));
+  transform: scaleX(0); transform-origin: left; transition: transform 0.4s ease;
+}
+.card:hover { 
+  border-color: var(--border-hover); 
+  transform: translateY(-5px); 
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px var(--accent-glow);
+}
+.card:hover::before { transform: scaleX(1); }
+
+.card-header { padding: 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; }
+.card-title { font-size: 1.2rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.4rem; letter-spacing: 0.02em; }
+.card-desc { font-size: 0.9rem; color: var(--text-muted); line-height: 1.5; }
+.card-badge { 
+  font-family: var(--font-mono); font-size: 0.65rem; font-weight: 600; text-transform: uppercase; 
+  padding: 4px 10px; border-radius: 100px; background: var(--surface-lifted); color: var(--cyan); border: 1px solid rgba(5, 217, 232, 0.2); 
+}
+
+/* Visual Mockups inside Dark Mode */
+.preview-area {
+  background: rgba(0,0,0,0.3); padding: 2rem; display: flex; align-items: center; justify-content: center;
+  border-bottom: 1px solid var(--border); min-height: 140px; flex: 1;
+}
+
+.card-actions { padding: 1.2rem 1.5rem; display: flex; justify-content: space-between; align-items: center; background: var(--surface); }
+.action-btn {
+  padding: 0.6rem 1.2rem; font-size: 0.85rem; font-weight: 600; font-family: var(--font-mono);
+  border-radius: 8px; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.5rem;
+}
+.btn-copy { background: transparent; border: 1px solid var(--border); color: var(--text-main); }
+.btn-copy:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-glow); }
+.btn-copy.copied { background: var(--success); border-color: var(--success); color: #000; }
+.btn-view { background: var(--surface-lifted); border: none; color: var(--text-main); }
+.btn-view:hover { background: var(--cyan); color: #000; }
+
+/* ── CODE BLOCK ── */
+.code-container { display: none; background: #050508; border-top: 1px solid var(--border); max-height: 350px; overflow-y: auto; }
+.code-container.open { display: block; }
+.code-container pre { padding: 1.5rem; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.7; color: #e2e8f0; white-space: pre-wrap; tab-size: 4; }
+
+/* Dark Theme PHP Syntax Highlighting */
+.kw { color: #ff2a6d; font-weight: 600; } 
+.fn { color: #05d9e8; } 
+.str { color: #01ffc3; } 
+.var { color: #bd93f9; } 
+.cm { color: #6272a4; font-style: italic; } 
+.num { color: #f1fa8c; } 
+
+/* Specific Preview Visuals */
+.mock-ui { background: var(--surface-lifted); padding: 1.2rem; border-radius: 12px; border: 1px solid var(--border); width: 85%; text-align: center; }
+.mock-btn { background: var(--accent); color: white; padding: 8px 16px; border-radius: 6px; font-weight: 600; font-size: 0.875rem; display: inline-block; }
+.mock-strike { text-decoration: line-through; color: var(--danger); opacity: 0.6; }
+
+/* ── CUSTOM FOOTER ── */
+.custom-footer {
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+  padding: 2rem 5%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 24px;
+}
+.eq-bars span {
+  display: block;
+  width: 4px;
+  background: var(--cyan);
+  border-radius: 2px;
+  animation: equalize 1s infinite alternate ease-in-out;
+}
+.eq-bars span:nth-child(1) { height: 10px; animation-delay: 0.1s; }
+.eq-bars span:nth-child(2) { height: 20px; animation-delay: 0.3s; background: var(--accent); }
+.eq-bars span:nth-child(3) { height: 14px; animation-delay: 0.0s; }
+.eq-bars span:nth-child(4) { height: 24px; animation-delay: 0.4s; background: var(--accent); }
+.eq-bars span:nth-child(5) { height: 12px; animation-delay: 0.2s; }
+
+@keyframes equalize {
+  0% { transform: scaleY(0.3); }
+  100% { transform: scaleY(1); }
+}
+
+.footer-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+.footer-text a {
+  color: var(--accent);
+  font-weight: 600;
+  transition: color 0.3s;
+}
+.footer-text a:hover {
+  color: var(--cyan);
+  text-shadow: 0 0 8px var(--cyan-glow);
+}
+.footer-sub {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: #64748b;
+  letter-spacing: 0.05em;
+}
+
+/* Responsive */
+@media (max-width: 1024px) { 
+  .main-content { padding: 2rem; }
+  .grid { grid-template-columns: 1fr; } 
+}
+@media (max-width: 768px) {
+  .container { flex-direction: column; }
+  .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); padding: 1.5rem; position: static; height: auto; }
+  .main-content { padding: 1.5rem; }
+  header { flex-direction: column; gap: 1rem; align-items: flex-start; }
+  .search-container { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    my_WP Codex<span>Snippets</span>
+  </div>
+  <div class="search-container">
+    <span class="search-icon">🔍</span>
+    <input type="text" class="search-input" id="searchInput" placeholder="Search tracklist... (e.g. checkout, performance)" oninput="handleSearch(this.value)">
+  </div>
+</header>
+
+<div class="container">
+  
+  <aside class="sidebar">
+    <div class="filter-title">Playlist / Categories</div>
+    <div class="category-list" id="catBtns">
+      <button class="cat-btn active" onclick="filterCat('all', this)">
+        <span>All Tracks</span> <span class="cat-count" id="count-all">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('woocommerce', this)">
+        <span>WooCommerce</span> <span class="cat-count" id="count-woocommerce">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('performance', this)">
+        <span>Performance</span> <span class="cat-count" id="count-performance">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('security', this)">
+        <span>Security</span> <span class="cat-count" id="count-security">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('marketing', this)">
+        <span>SEO & Marketing</span> <span class="cat-count" id="count-marketing">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('admin', this)">
+        <span>Admin & UI</span> <span class="cat-count" id="count-admin">0</span>
+      </button>
+      <button class="cat-btn" onclick="filterCat('core', this)">
+        <span>WP Core</span> <span class="cat-count" id="count-core">0</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="page-header">
+      <h1 class="page-title">Snippet Library</h1>
+      <p class="page-desc">Comprehensive `functions.php` snippets optimized for clear architecture, fast loading, and high-converting e-commerce sites.</p>
+    </div>
+    
+    <div class="grid" id="grid">
+      </div>
+  </main>
+</div>
+
+<footer class="custom-footer">
+  <div class="eq-bars">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <div class="footer-text">
+    Crafted by <a href="https://github.com/macchant" target="_blank" rel="noopener noreferrer">Marty (@macchant)</a>
+  </div>
+  <div class="footer-sub">
+    &lt;/&gt; Code &amp; Chords. Amplifying the web.
+  </div>
+</footer>
+
+<script>
+/* ════ WP SNIPPETS DATA ════ */
+const snippets = [
+
+/* ── WOOCOMMERCE (E-commerce / Dropshipping Focus) ── */
+{
+  id: 'woo-checkout-simplify', cat: 'woocommerce',
+  title: 'Simplify Checkout Fields',
+  desc: 'Removes unnecessary fields (Company, Phone, Address 2) to increase conversion rates for dropshipping.',
+  tags: ['WooCommerce', 'Checkout', 'Conversion'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div style="text-align:left; font-size:0.8rem; color:var(--text-muted); margin-bottom:8px">Billing Details</div>
+      <div style="background:rgba(255,255,255,0.05); padding:8px; border-radius:4px; margin-bottom:4px; font-size:0.8rem">First Name / Last Name</div>
+      <div class="mock-strike" style="background:rgba(255,0,60,0.1); padding:8px; border-radius:4px; margin-bottom:4px; font-size:0.8rem">Company Name (Removed)</div>
+      <div class="mock-strike" style="background:rgba(255,0,60,0.1); padding:8px; border-radius:4px; margin-bottom:4px; font-size:0.8rem">Phone Number (Removed)</div>
+    </div>
+  `,
+  code: `/**
+ * Remove unnecessary checkout fields to boost conversions.
+ */
+add_filter( 'woocommerce_checkout_fields' , 'codex_simplify_checkout' );
+function codex_simplify_checkout( $fields ) {
+    unset($fields['billing']['billing_company']);
+    unset($fields['billing']['billing_phone']);
+    unset($fields['billing']['billing_address_2']);
+    unset($fields['shipping']['shipping_company']);
+    unset($fields['shipping']['shipping_address_2']);
+    unset($fields['order']['order_comments']);
+    return $fields;
+}`
+},
+{
+  id: 'woo-custom-add-to-cart', cat: 'woocommerce',
+  title: 'Custom Add to Cart Text',
+  desc: 'Change default "Add to Cart" to "Buy Now" or "Get Yours" to drive urgency.',
+  tags: ['WooCommerce', 'UX', 'Urgency'],
+  previewHTML: `
+    <div style="display:flex; gap:1rem; align-items:center;">
+      <div class="mock-strike" style="font-size:0.875rem; color:var(--text-muted)">Add to cart</div>
+      <span style="color:var(--accent)">➔</span>
+      <div class="mock-btn">Buy Now ⚡</div>
+    </div>
+  `,
+  code: `/**
+ * Change Add to Cart text on single product pages
+ */
+add_filter( 'woocommerce_product_single_add_to_cart_text', 'codex_custom_cart_button_text' );
+function codex_custom_cart_button_text() {
+    return __( 'Buy Now ⚡', 'woocommerce' ); 
+}
+
+/**
+ * Change Add to Cart text on product archives (Shop page)
+ */
+add_filter( 'woocommerce_product_add_to_cart_text', 'codex_custom_cart_archive_text' );
+function codex_custom_cart_archive_text() {
+    return __( 'Buy Now ⚡', 'woocommerce' );
+}`
+},
+{
+  id: 'woo-auto-complete', cat: 'woocommerce',
+  title: 'Auto-Complete Virtual Orders',
+  desc: 'Automatically skip "Processing" status for virtual/downloadable products to grant immediate access.',
+  tags: ['WooCommerce', 'Automation'],
+  previewHTML: `
+    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+      <div style="font-size:0.875rem; color:var(--text-muted)">Order Status Flow</div>
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <span style="background:var(--border); padding:4px 8px; border-radius:4px; font-size:0.75rem">Paid</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span class="mock-strike" style="font-size:0.75rem; color:var(--text-muted)">Processing</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span style="background:var(--success); color:black; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">Completed</span>
+      </div>
+    </div>
+  `,
+  code: `/**
+ * Auto-complete paid virtual orders.
+ */
+add_action( 'woocommerce_payment_complete', 'codex_auto_complete_virtual_orders' );
+function codex_auto_complete_virtual_orders( $order_id ) {
+    if ( ! $order_id ) return;
+    $order = wc_get_order( $order_id );
+    $has_physical_product = false;
+
+    if ( count( $order->get_items() ) > 0 ) {
+        foreach ( $order->get_items() as $item ) {
+            $product = $item->get_product();
+            if ( $product && ! $product->is_virtual() ) {
+                $has_physical_product = true;
+                break;
+            }
+        }
+    }
+    if ( ! $has_physical_product ) {
+        $order->update_status( 'completed' );
+    }
+}`
+},
+{
+  id: 'woo-custom-order-status', cat: 'woocommerce',
+  title: 'Add "Awaiting Shipment" Status',
+  desc: 'Creates a custom order status perfect for dropshipping fulfillment tracking.',
+  tags: ['WooCommerce', 'Fulfillment', 'Dropshipping'],
+  previewHTML: `
+    <div style="display:flex; gap:0.5rem; align-items:center;">
+      <div style="background:rgba(5, 217, 232, 0.1); border:1px solid var(--cyan); color:var(--cyan); font-weight:600; padding:6px 12px; border-radius:100px; font-size:0.8rem">● Awaiting Shipment</div>
+    </div>
+  `,
+  code: `/**
+ * Register new "Awaiting Shipment" order status
+ */
+function codex_register_awaiting_shipment_status() {
+    register_post_status( 'wc-awaiting-shipment', array(
+        'label'                     => 'Awaiting Shipment',
+        'public'                    => true,
+        'exclude_from_search'       => false,
+        'show_in_admin_all_list'    => true,
+        'show_in_admin_status_list' => true,
+        'label_count'               => _n_noop( 'Awaiting Shipment <span class="count">(%s)</span>', 'Awaiting Shipment <span class="count">(%s)</span>' )
+    ) );
+}
+add_action( 'init', 'codex_register_awaiting_shipment_status' );
+
+/**
+ * Add custom status to WooCommerce dropdown list
+ */
+function codex_add_awaiting_shipment_to_order_statuses( $order_statuses ) {
+    $new_order_statuses = array();
+    foreach ( $order_statuses as $key => $status ) {
+        $new_order_statuses[ $key ] = $status;
+        if ( 'wc-processing' === $key ) {
+            $new_order_statuses['wc-awaiting-shipment'] = 'Awaiting Shipment';
+        }
+    }
+    return $new_order_statuses;
+}
+add_filter( 'wc_order_statuses', 'codex_add_awaiting_shipment_to_order_statuses' );`
+},
+{
+  id: 'woo-hide-shipping', cat: 'woocommerce',
+  title: 'Hide Shipping if Free is Available',
+  desc: 'Prevents checkout confusion by hiding paid shipping methods when a customer qualifies for Free Shipping.',
+  tags: ['WooCommerce', 'Checkout', 'Conversion'],
+  previewHTML: `
+    <div class="mock-ui" style="text-align:left">
+      <div style="font-weight:600; font-size:0.85rem; margin-bottom:8px">Shipping Methods</div>
+      <div style="font-size:0.8rem; color:var(--success); font-weight:500; margin-bottom:4px">◉ Free Shipping</div>
+      <div class="mock-strike" style="font-size:0.8rem; color:var(--text-muted);">○ Flat Rate: $10.00</div>
+    </div>
+  `,
+  code: `/**
+ * Hide shipping rates when free shipping is available.
+ */
+function codex_hide_shipping_when_free_is_available( $rates ) {
+    $free = array();
+    foreach ( $rates as $rate_id => $rate ) {
+        if ( 'free_shipping' === $rate->method_id ) {
+            $free[ $rate_id ] = $rate;
+            break;
+        }
+    }
+    return ! empty( $free ) ? $free : $rates;
+}
+add_filter( 'woocommerce_package_rates', 'codex_hide_shipping_when_free_is_available', 100 );`
+},
+{
+  id: 'woo-direct-checkout', cat: 'woocommerce',
+  title: 'Redirect to Checkout on Add to Cart',
+  desc: 'Skip the cart page entirely. Ideal for single-product dropshipping funnels.',
+  tags: ['WooCommerce', 'Funnel', 'Redirect'],
+  previewHTML: `
+    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <span style="background:var(--accent); color:white; padding:4px 8px; border-radius:4px; font-size:0.75rem; font-weight:bold">Product Page</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span class="mock-strike" style="font-size:0.75rem; color:var(--text-muted)">Cart Page</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span style="background:var(--success); color:black; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">Checkout</span>
+      </div>
+    </div>
+  `,
+  code: `/**
+ * Redirect straight to checkout after adding item to cart.
+ */
+add_filter( 'woocommerce_add_to_cart_redirect', 'codex_redirect_checkout_add_cart' );
+function codex_redirect_checkout_add_cart() {
+    return wc_get_checkout_url();
+}`
+},
+{
+  id: 'woo-remove-related', cat: 'woocommerce',
+  title: 'Remove Related Products',
+  desc: 'Removes the "Related Products" section on single product pages to keep users focused on buying the main item.',
+  tags: ['WooCommerce', 'Focus', 'Layout'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div style="text-align:center; font-size:0.8rem; color:var(--text-main); font-weight:bold; margin-bottom:8px">Product Description</div>
+      <div class="mock-strike" style="background:rgba(255,0,60,0.1); padding:8px; border-radius:4px; margin-bottom:4px; font-size:0.8rem">Related Products Section</div>
+      <div style="font-size:0.7rem; color:var(--success); margin-top:8px">Friction Removed</div>
+    </div>
+  `,
+  code: `/**
+ * Remove Related Products Output
+ */
+remove_action( 'woocommerce_after_single_product_summary', 'woocommerce_output_related_products', 20 );`
+},
+{
+  id: 'woo-price-suffix', cat: 'woocommerce',
+  title: 'Add Text After Price',
+  desc: 'Append "Free Shipping" or "Inc. Tax" dynamically after all product prices.',
+  tags: ['WooCommerce', 'Pricing', 'Marketing'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; font-weight:800; color:var(--text-main)">$49.99 <span style="font-size:0.8rem; font-weight:500; color:var(--success)">&amp; Free Shipping</span></div>
+    </div>
+  `,
+  code: `/**
+ * Add custom text after WooCommerce prices
+ */
+add_filter( 'woocommerce_get_price_html', 'codex_add_price_suffix', 100, 2 );
+function codex_add_price_suffix( $price, $product ) {
+    $suffix = ' <small style="color:#01ffc3; font-weight:500;">& Free Shipping</small>';
+    return $price . $suffix;
+}`
+},
+{
+  id: 'woo-empty-cart-text', cat: 'woocommerce',
+  title: 'Custom Empty Cart Message',
+  desc: 'Change the default empty cart message to something more engaging to drive users back to the shop.',
+  tags: ['WooCommerce', 'UX', 'Copywriting'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div style="font-size:1rem; font-weight:600; margin-bottom:8px; color:var(--cyan)">Your cart is looking a little empty...</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:12px">Let's find something you'll love!</div>
+      <div class="mock-btn" style="display:inline-block">Return to Shop</div>
+    </div>
+  `,
+  code: `/**
+ * Change empty cart message
+ */
+add_filter( 'wc_empty_cart_message', 'codex_custom_empty_cart_msg' );
+function codex_custom_empty_cart_msg() {
+    return 'Your cart is looking a little empty... Let\\'s find something you\\'ll love!';
+}`
+},
+
+/* ── PERFORMANCE ── */
+{
+  id: 'perf-disable-gutenberg', cat: 'performance',
+  title: 'Dequeue Gutenberg Block CSS',
+  desc: 'Removes default Gutenberg styles on the frontend. Crucial for speed if you build landing pages with custom HTML/CSS or external page builders.',
+  tags: ['Performance', 'CSS', 'Clean Up'],
+  previewHTML: `
+    <div style="font-family:var(--font-mono); font-size:0.75rem; text-align:left; background:rgba(0,0,0,0.3); padding:1rem; border-radius:6px; word-break:break-all">
+      <span class="mock-strike">wp-block-library-css</span><br>
+      <span class="mock-strike">wp-block-library-theme-css</span><br>
+      <span style="color:var(--success); margin-top:4px; display:block">Unnecessary bloat removed</span>
+    </div>
+  `,
+  code: `/**
+ * Remove Gutenberg Block Library CSS from frontend
+ */
+function codex_remove_wp_block_library_css(){
+    wp_dequeue_style( 'wp-block-library' );
+    wp_dequeue_style( 'wp-block-library-theme' );
+    wp_dequeue_style( 'wc-blocks-style' ); // Remove WooCommerce block CSS
+} 
+add_action( 'wp_enqueue_scripts', 'codex_remove_wp_block_library_css', 100 );`
+},
+{
+  id: 'perf-disable-emojis', cat: 'performance',
+  title: 'Disable WP Emojis',
+  desc: 'Removes the default WP emoji JavaScript to save HTTP requests and reduce DOM weight on landing pages.',
+  tags: ['Performance', 'Speed', 'Clean Up'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:1.5rem; color:var(--success); font-weight:700">-1 HTTP Request</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px">wp-emoji-release.min.js removed</div>
+    </div>
+  `,
+  code: `/**
+ * Disable the emoji's
+ */
+function codex_disable_emojis() {
+    remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+    remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+    remove_action( 'wp_print_styles', 'print_emoji_styles' );
+    remove_action( 'admin_print_styles', 'print_emoji_styles' ); 
+    remove_filter( 'the_content_feed', 'wp_staticize_emoji' );
+    remove_filter( 'comment_text_rss', 'wp_staticize_emoji' ); 
+    remove_filter( 'wp_mail', 'wp_staticize_emoji_for_email' );
+}
+add_action( 'init', 'codex_disable_emojis' );`
+},
+{
+  id: 'perf-remove-query-strings', cat: 'performance',
+  title: 'Remove Query Strings from Static Resources',
+  desc: 'Removes ?ver= from CSS and JS files to improve caching via CDNs and proxies.',
+  tags: ['Performance', 'Caching', 'CDN'],
+  previewHTML: `
+    <div style="font-family:var(--font-mono); font-size:0.75rem; text-align:left; background:rgba(0,0,0,0.3); padding:1rem; border-radius:6px; word-break:break-all">
+      <span style="color:var(--text-muted)">style.css</span><span class="mock-strike">?ver=6.2</span><br>
+      <span style="color:var(--text-muted)">main.js</span><span class="mock-strike">?ver=1.0.3</span>
+    </div>
+  `,
+  code: `/**
+ * Remove query strings from static resources
+ */
+function codex_remove_cssjs_ver( $src ) {
+    if( strpos( $src, '?ver=' ) ) {
+        $src = remove_query_arg( 'ver', $src );
+    }
+    return $src;
+}
+add_filter( 'style_loader_src', 'codex_remove_cssjs_ver', 10, 2 );
+add_filter( 'script_loader_src', 'codex_remove_cssjs_ver', 10, 2 );`
+},
+{
+  id: 'perf-disable-heartbeat', cat: 'performance',
+  title: 'Limit WP Heartbeat API',
+  desc: 'Reduces server CPU usage by slowing down the Heartbeat API which constantly pings admin-ajax.php.',
+  tags: ['Performance', 'Server', 'Optimization'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:1.5rem; color:var(--success); font-weight:700">CPU Reduced</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px">AJAX pings slowed to 60s</div>
+    </div>
+  `,
+  code: `/**
+ * Modify WP Heartbeat
+ */
+add_filter( 'heartbeat_settings', 'codex_heartbeat_settings' );
+function codex_heartbeat_settings( $settings ) {
+    // Only run every 60 seconds
+    $settings['interval'] = 60; 
+    return $settings;
+}
+
+/**
+ * Optional: Disable entirely on frontend
+ */
+add_action( 'init', 'codex_stop_heartbeat', 1 );
+function codex_stop_heartbeat() {
+    if ( ! is_admin() ) {
+        wp_deregister_script('heartbeat');
+    }
+}`
+},
+{
+  id: 'perf-disable-embeds', cat: 'performance',
+  title: 'Disable oEmbed Scripts',
+  desc: 'Removes the wp-embed.min.js file if you do not rely on embedding external WordPress posts.',
+  tags: ['Performance', 'Clean Up'],
+  previewHTML: `
+    <div style="font-family:var(--font-mono); font-size:0.75rem; text-align:left; background:rgba(0,0,0,0.3); padding:1rem; border-radius:6px; word-break:break-all">
+      <span class="mock-strike">wp-embed.min.js</span><br>
+      <span style="color:var(--success); margin-top:4px; display:block">Removed from &lt;head&gt;</span>
+    </div>
+  `,
+  code: `/**
+ * Disable Embeds
+ */
+function codex_disable_embeds_code_init() {
+    remove_action( 'rest_api_init', 'wp_oembed_register_route' );
+    add_filter( 'embed_oembed_discover', '__return_false' );
+    remove_filter( 'oembed_dataparse', 'wp_filter_oembed_result', 10 );
+    remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+    remove_action( 'wp_head', 'wp_oembed_add_host_js' );
+    add_filter( 'tiny_mce_plugins', 'codex_disable_embeds_tiny_mce_plugin' );
+    add_filter( 'rewrite_rules_array', 'codex_disable_embeds_rewrites' );
+    remove_filter( 'pre_oembed_result', 'wp_filter_pre_oembed_result', 10 );
+}
+add_action( 'init', 'codex_disable_embeds_code_init', 9999 );
+
+function codex_disable_embeds_tiny_mce_plugin($plugins) {
+    return array_diff($plugins, array('wpembed'));
+}
+function codex_disable_embeds_rewrites($rules) {
+    foreach($rules as $rule => $rewrite) {
+        if(false !== strpos($rewrite, 'embed=true')) {
+            unset($rules[$rule]);
+        }
+    }
+    return $rules;
+}`
+},
+{
+  id: 'perf-limit-revisions', cat: 'performance',
+  title: 'Limit Post Revisions',
+  desc: 'Prevents database bloat by keeping only the last 3 revisions of a post or landing page.',
+  tags: ['Performance', 'Database'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; color:var(--cyan)">🗄️</div>
+      <div style="font-weight:600; font-size:0.9rem; color:var(--success)">DB Bloat Prevented</div>
+      <div style="font-size:0.75rem; color:var(--text-muted)">Max 3 revisions saved</div>
+    </div>
+  `,
+  code: `/**
+ * Limit Post Revisions to 3 to keep DB clean
+ * Note: Sometimes this requires setting WP_POST_REVISIONS in wp-config.php,
+ * but this filter works on most modern setups.
+ */
+add_filter( 'wp_revisions_to_keep', 'codex_limit_post_revisions', 10, 2 );
+function codex_limit_post_revisions( $num, $post ) {
+    return 3;
+}`
+},
+
+/* ── SECURITY ── */
+{
+  id: 'sec-disable-file-edit', cat: 'security',
+  title: 'Disable Plugin & Theme Editor',
+  desc: 'Prevents hackers from editing theme and plugin files directly from the WP Admin dashboard.',
+  tags: ['Security', 'Hardening', 'Admin'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div style="text-align:left; font-size:0.8rem; font-weight:600; margin-bottom:8px">Appearance</div>
+      <div style="padding-left:12px; font-size:0.75rem; color:var(--text-muted)">Themes</div>
+      <div style="padding-left:12px; font-size:0.75rem; color:var(--text-muted)">Menus</div>
+      <div class="mock-strike" style="padding-left:12px; font-size:0.75rem; color:var(--text-muted)">Theme File Editor</div>
+    </div>
+  `,
+  code: `/**
+ * Disable File Editor
+ * Note: It is best practice to place this in wp-config.php:
+ * define( 'DISALLOW_FILE_EDIT', true );
+ * However, if you lack FTP access, running it via functions works too.
+ */
+if ( ! defined( 'DISALLOW_FILE_EDIT' ) ) {
+    define( 'DISALLOW_FILE_EDIT', true );
+}`
+},
+{
+  id: 'sec-disable-xmlrpc', cat: 'security',
+  title: 'Disable XML-RPC',
+  desc: 'Prevents brute force attacks and DDoS via the outdated xmlrpc.php file.',
+  tags: ['Security', 'Hardening'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; margin-bottom:8px">🛡️</div>
+      <div style="font-weight:600; font-size:0.9rem; color:var(--accent)">XML-RPC Disabled</div>
+    </div>
+  `,
+  code: `/**
+ * Disable XML-RPC completely
+ */
+add_filter( 'xmlrpc_enabled', '__return_false' );
+
+/**
+ * Remove X-Pingback HTTP header
+ */
+add_filter( 'wp_headers', 'codex_remove_x_pingback' );
+function codex_remove_x_pingback( $headers ) {
+    unset( $headers['X-Pingback'] );
+    return $headers;
+}`
+},
+{
+  id: 'sec-hide-wp-version', cat: 'security',
+  title: 'Hide WP Version Number',
+  desc: 'Removes the WordPress version number from the head and RSS feeds to prevent targeted vulnerability scanning.',
+  tags: ['Security', 'Obfuscation'],
+  previewHTML: `
+    <div style="font-family:var(--font-mono); font-size:0.75rem; background:rgba(0,0,0,0.3); padding:1rem; border-radius:6px;">
+      <span style="color:var(--accent)">&lt;meta</span> name="generator" <span class="mock-strike">content="WordPress 6.4.2"</span><span style="color:var(--accent)">&gt;</span>
+    </div>
+  `,
+  code: `/**
+ * Hide WordPress version from website head
+ */
+function codex_remove_version() {
+    return '';
+}
+add_filter('the_generator', 'codex_remove_version');
+
+/**
+ * Also remove it from scripts and styles
+ */
+function codex_remove_version_from_scripts( $src ) {
+    if ( strpos( $src, 'ver=' . get_bloginfo( 'version' ) ) ) {
+        $src = remove_query_arg( 'ver', $src );
+    }
+    return $src;
+}
+add_filter( 'style_loader_src', 'codex_remove_version_from_scripts', 9999 );
+add_filter( 'script_loader_src', 'codex_remove_version_from_scripts', 9999 );`
+},
+{
+  id: 'sec-hide-login-errors', cat: 'security',
+  title: 'Obscure Login Errors',
+  desc: 'Changes specific login error messages ("Invalid username" vs "Incorrect password") to generic messages to prevent username enumeration.',
+  tags: ['Security', 'Login'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div class="mock-strike" style="font-size:0.8rem; margin-bottom:4px">Error: Invalid Username.</div>
+      <div style="font-size:0.8rem; color:var(--danger); font-weight:600">Error: Wrong credentials.</div>
+    </div>
+  `,
+  code: `/**
+ * Hide specific login errors
+ */
+add_filter('login_errors', 'codex_generic_login_errors');
+function codex_generic_login_errors() {
+    return '<strong>ERROR</strong>: Incorrect login credentials.';
+}`
+},
+
+/* ── SEO & MARKETING ── */
+{
+  id: 'mkt-login-redirect', cat: 'marketing',
+  title: 'Redirect Users After Login',
+  desc: 'Create custom funnel loops by redirecting users to specific landing pages or shop categories right after logging in.',
+  tags: ['Marketing', 'Funnel', 'UX'],
+  previewHTML: `
+    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <span style="background:var(--accent); color:white; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">Login Screen</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span style="background:var(--success); color:black; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">/special-offers</span>
+      </div>
+    </div>
+  `,
+  code: `/**
+ * Redirect non-admins to a specific page after login
+ */
+function codex_login_redirect( $redirect_to, $request, $user ) {
+    // Is there a user to check?
+    if ( isset( $user->roles ) && is_array( $user->roles ) ) {
+        // If it's an admin, go to dashboard
+        if ( in_array( 'administrator', $user->roles ) ) {
+            return admin_url();
+        } else {
+            // For customers/subscribers, redirect to custom URL
+            return home_url( '/special-offers' ); 
+        }
+    } else {
+        return $redirect_to;
+    }
+}
+add_filter( 'login_redirect', 'codex_login_redirect', 10, 3 );`
+},
+{
+  id: 'mkt-gtm-footer', cat: 'marketing',
+  title: 'Inject GTM / Facebook Pixel',
+  desc: 'Easily inject tracking scripts into the header or footer without needing an extra plugin.',
+  tags: ['Marketing', 'Analytics', 'Tracking'],
+  previewHTML: `
+    <div style="font-family:var(--font-mono); font-size:0.75rem; text-align:left; background:rgba(0,0,0,0.3); padding:1rem; border-radius:6px; word-break:break-all">
+      <span style="color:var(--cyan)">&lt;script&gt;</span><br>
+      &nbsp;&nbsp;fbq('init', '123456789');<br>
+      <span style="color:var(--cyan)">&lt;/script&gt;</span>
+    </div>
+  `,
+  code: `/**
+ * Add Tracking Code to Header
+ */
+add_action('wp_head', 'codex_add_header_scripts');
+function codex_add_header_scripts() {
+    // Only run on frontend
+    if ( !is_admin() ) { ?>
+        <?php }
+}
+
+/**
+ * Add Tracking Code to Footer
+ */
+add_action('wp_footer', 'codex_add_footer_scripts');
+function codex_add_footer_scripts() {
+    if ( !is_admin() ) { ?>
+        <?php }
+}`
+},
+{
+  id: 'mkt-auto-alt-tags', cat: 'marketing',
+  title: 'Auto Image Alt Attributes',
+  desc: 'Automatically adds alt attributes to images based on the post title if they are left empty. Great for SEO.',
+  tags: ['SEO', 'Images', 'Automation'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; margin-bottom:8px">🖼️</div>
+      <div style="font-weight:600; font-size:0.9rem; color:var(--success)">Auto-Alt Tags Active</div>
+    </div>
+  `,
+  code: `/**
+ * Auto-add alt tags to images based on post title
+ */
+add_filter('the_content', 'codex_auto_alt_fix');
+function codex_auto_alt_fix($content) {
+    global $post;
+    if ( !is_singular() ) return $content;
+
+    $pattern = '/<img(.*?)src="(.*?)"(.*?)>/i';
+    $replacement = '<img$1src="$2" alt="' . esc_attr($post->post_title) . '"$3>';
+    $content = preg_replace($pattern, $replacement, $content);
+    return $content;
+}`
+},
+{
+  id: 'mkt-search-redirect', cat: 'marketing',
+  title: 'Redirect Single Search Result',
+  desc: 'If a user search yields exactly one result, bypass the search page and go directly to the post/product.',
+  tags: ['Marketing', 'UX', 'Search'],
+  previewHTML: `
+    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center;">
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <span style="background:var(--accent); color:white; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">Search</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span class="mock-strike" style="font-size:0.75rem; color:var(--text-muted)">Search Page</span>
+        <span style="color:var(--cyan)">➔</span>
+        <span style="background:var(--success); color:black; font-weight:bold; padding:4px 8px; border-radius:4px; font-size:0.75rem">Product</span>
+      </div>
+    </div>
+  `,
+  code: `/**
+ * Redirect to post if there is only one search result
+ */
+add_action('template_redirect', 'codex_single_result_redirect');
+function codex_single_result_redirect() {
+    if (is_search()) {
+        global $wp_query;
+        if ($wp_query->post_count == 1 && $wp_query->max_num_pages == 1) {
+            wp_redirect( get_permalink( $wp_query->posts['0']->ID ) );
+            exit;
+        }
+    }
+}`
+},
+
+/* ── ADMIN & UI ── */
+{
+  id: 'admin-custom-login', cat: 'admin',
+  title: 'Custom Admin Login Logo',
+  desc: 'Replace the default WordPress logo on the wp-login.php screen with your client or brand logo.',
+  tags: ['Admin', 'Branding', 'White Label'],
+  previewHTML: `
+    <div class="mock-ui" style="max-width:150px; padding:2rem 1rem">
+      <div style="width:40px; height:40px; background:linear-gradient(135deg, var(--accent), var(--cyan)); border-radius:50%; margin:0 auto 1rem; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:1.2rem">⚡</div>
+      <div style="height:20px; background:rgba(255,255,255,0.1); border-radius:4px; margin-bottom:8px"></div>
+      <div style="height:20px; background:rgba(255,255,255,0.1); border-radius:4px; margin-bottom:16px"></div>
+      <div class="mock-btn" style="padding:4px; width:100%">Login</div>
+    </div>
+  `,
+  code: `/**
+ * Custom WordPress Login Logo
+ */
+function codex_custom_login_logo() {
+    // Assuming logo is in your theme's /assets/images/ folder
+    $logo_url = get_stylesheet_directory_uri() . '/assets/images/login-logo.png';
+    ?>
+    <style type="text/css">
+        #login h1 a, .login h1 a {
+            background-image: url(<?php echo $logo_url; ?>);
+            height: 65px;
+            width: 320px;
+            background-size: contain;
+            background-repeat: no-repeat;
+            padding-bottom: 30px;
+        }
+    </style>
+    <?php
+}
+add_action( 'login_enqueue_scripts', 'codex_custom_login_logo' );
+
+/**
+ * Change login logo URL to homepage instead of wordpress.org
+ */
+add_filter( 'login_headerurl', function() {
+    return home_url();
+});`
+},
+{
+  id: 'admin-hide-bar', cat: 'admin',
+  title: 'Hide Admin Bar for Non-Admins',
+  desc: 'Hides the top black admin bar on the frontend for subscribers and customers.',
+  tags: ['Admin', 'UX', 'Membership'],
+  previewHTML: `
+    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:center; width:100%">
+      <div style="width:100%; height:20px; background:#000; color:white; font-size:0.6rem; display:flex; align-items:center; padding:0 8px" class="mock-strike">WP Admin Bar</div>
+      <div style="font-size:0.8rem; font-weight:500; margin-top:8px; color:var(--cyan)">Hidden for Customers 👀</div>
+    </div>
+  `,
+  code: `/**
+ * Hide admin bar for all users except Administrators
+ */
+add_action('after_setup_theme', 'codex_remove_admin_bar');
+function codex_remove_admin_bar() {
+    if (!current_user_can('administrator') && !is_admin()) {
+        show_admin_bar(false);
+    }
+}`
+},
+{
+  id: 'admin-custom-footer', cat: 'admin',
+  title: 'Custom Admin Footer Text',
+  desc: 'Change the "Thank you for creating with WordPress" text in the admin dashboard footer.',
+  tags: ['Admin', 'White Label'],
+  previewHTML: `
+    <div class="mock-ui">
+      <div class="mock-strike" style="font-size:0.75rem; color:var(--text-muted); margin-bottom:4px">Thank you for creating with WordPress.</div>
+      <div style="font-size:0.75rem; font-weight:600; color:var(--accent)">Built by Codex Studio.</div>
+    </div>
+  `,
+  code: `/**
+ * Custom Admin Footer Text
+ */
+add_filter('admin_footer_text', 'codex_custom_admin_footer');
+function codex_custom_admin_footer() {
+    echo 'Built with passion by <a href="#" target="_blank">Codex Studio</a>.';
+}`
+},
+{
+  id: 'admin-dashboard-widget', cat: 'admin',
+  title: 'Custom Dashboard Widget',
+  desc: 'Add a custom widget to the WordPress dashboard (great for client support links or quick stats).',
+  tags: ['Admin', 'Dashboard', 'UX'],
+  previewHTML: `
+    <div class="mock-ui" style="border-top: 3px solid var(--accent)">
+      <div style="font-weight:600; font-size:0.85rem; margin-bottom:8px">Client Support</div>
+      <div style="font-size:0.75rem; color:var(--text-muted)">Need help? Email us.</div>
+    </div>
+  `,
+  code: `/**
+ * Add Custom Dashboard Widget
+ */
+add_action('wp_dashboard_setup', 'codex_custom_dashboard_widgets');
+function codex_custom_dashboard_widgets() {
+    global $wp_meta_boxes;
+    wp_add_dashboard_widget('custom_help_widget', 'Theme Support', 'codex_custom_dashboard_help');
+}
+
+function codex_custom_dashboard_help() {
+    echo '<p>Welcome to your custom dashboard! If you need technical support or changes to your landing pages, please contact us at <a href="mailto:support@codex.com">support@codex.com</a>.</p>';
+}`
+},
+{
+  id: 'admin-howdy', cat: 'admin',
+  title: 'Change "Howdy" to "Welcome"',
+  desc: 'Replaces the informal "Howdy," greeting in the top admin bar with a professional "Welcome,".',
+  tags: ['Admin', 'White Label', 'UX'],
+  previewHTML: `
+    <div style="display:flex; justify-content:center; gap:1rem; width:100%; align-items:center">
+      <div class="mock-strike" style="font-size:0.8rem">Howdy, Admin</div>
+      <span style="color:var(--accent)">➔</span>
+      <div style="font-size:0.8rem; font-weight:600; color:var(--cyan)">Welcome, Admin</div>
+    </div>
+  `,
+  code: `/**
+ * Replace "Howdy" in admin bar
+ */
+add_filter('admin_bar_menu', 'codex_replace_howdy', 25);
+function codex_replace_howdy( $wp_admin_bar ) {
+    $my_account = $wp_admin_bar->get_node('my-account');
+    $newtext = str_replace( 'Howdy,', 'Welcome,', $my_account->title );
+    $wp_admin_bar->add_node( array(
+        'id' => 'my-account',
+        'title' => $newtext,
+    ) );
+}`
+},
+
+/* ── WP CORE ── */
+{
+  id: 'core-smtp-mailer', cat: 'core',
+  title: 'Native SMTP Email Routing',
+  desc: 'Configure WordPress to send emails through a secure SMTP server natively, improving deliverability without a heavy plugin.',
+  tags: ['Core', 'Email', 'Deliverability'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; margin-bottom:8px">📧</div>
+      <div style="font-weight:600; font-size:0.9rem; color:var(--success)">SMTP Connected</div>
+      <div style="font-size:0.75rem; color:var(--text-muted)">100% Deliverability Rate</div>
+    </div>
+  `,
+  code: `/**
+ * Send email via SMTP
+ * (Ensure credentials are safe, ideally define these in wp-config.php)
+ */
+add_action( 'phpmailer_init', 'codex_send_smtp_email' );
+function codex_send_smtp_email( $phpmailer ) {
+    $phpmailer->isSMTP();
+    $phpmailer->Host       = 'smtp.yourserver.com';
+    $phpmailer->SMTPAuth   = true;
+    $phpmailer->Port       = 587; // or 465
+    $phpmailer->Username   = 'you@yourdomain.com';
+    $phpmailer->Password   = 'YourSecurePassword';
+    $phpmailer->SMTPSecure = 'tls'; // ssl or tls
+    $phpmailer->From       = 'you@yourdomain.com';
+    $phpmailer->FromName   = 'Your Store Name';
+}`
+},
+{
+  id: 'core-svg-upload', cat: 'core',
+  title: 'Allow SVG Uploads',
+  desc: 'Safely enable SVG file uploads in the WordPress media library for crisp icons and logos.',
+  tags: ['Core', 'Media', 'Design'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:2rem; margin-bottom:8px">🖼️</div>
+      <div style="font-weight:600; font-size:0.9rem; color:var(--success)">logo.svg Uploaded</div>
+    </div>
+  `,
+  code: `/**
+ * Allow SVG file uploads
+ */
+function codex_mime_types( $mimes ) {
+    $mimes['svg'] = 'image/svg+xml';
+    return $mimes;
+}
+add_filter( 'upload_mimes', 'codex_mime_types' );
+
+/**
+ * Fix SVG display in media library
+ */
+function codex_fix_svg_thumb() {
+    echo '<style>
+        td.media-icon img[src$=".svg"], img[src$=".svg"].attachment-post-thumbnail {
+            width: 100% !important;
+            height: auto !important;
+        }
+    </style>';
+}
+add_action( 'admin_head', 'codex_fix_svg_thumb' );`
+},
+{
+  id: 'core-cpt', cat: 'core',
+  title: 'Register Custom Post Type',
+  desc: 'Clean boilerplate to register a custom post type (e.g., "Landing Pages" or "Portfolio").',
+  tags: ['Core', 'Architecture', 'CPT'],
+  previewHTML: `
+    <div style="text-align:left; background:rgba(0,0,0,0.2); border:1px solid var(--border); padding:1rem; border-radius:6px; font-size:0.85rem">
+      <div style="font-weight:600; margin-bottom:4px">📌 WordPress Menu</div>
+      <div style="color:var(--text-muted); padding-left:12px">Dashboard</div>
+      <div style="color:var(--text-muted); padding-left:12px">Posts</div>
+      <div style="color:var(--cyan); font-weight:600; padding-left:12px; margin-top:4px">⚡ Landing Pages (New)</div>
+    </div>
+  `,
+  code: `/**
+ * Register a Custom Post Type (e.g., Landing Pages)
+ */
+function codex_register_cpt_landing_page() {
+    $labels = array(
+        'name'                  => _x( 'Landing Pages', 'Post Type General Name', 'text_domain' ),
+        'singular_name'         => _x( 'Landing Page', 'Post Type Singular Name', 'text_domain' ),
+        'menu_name'             => __( 'Landing Pages', 'text_domain' ),
+        'add_new_item'          => __( 'Add New Landing Page', 'text_domain' ),
+    );
+    $args = array(
+        'label'                 => __( 'Landing Page', 'text_domain' ),
+        'labels'                => $labels,
+        'supports'              => array( 'title', 'editor', 'thumbnail', 'custom-fields' ),
+        'public'                => true,
+        'has_archive'           => false,
+        'rewrite'               => array('slug' => 'go'), // URL: site.com/go/page-name
+        'menu_position'         => 5,
+        'menu_icon'             => 'dashicons-megaphone',
+        'show_in_rest'          => true, // Enable Gutenberg editor
+    );
+    register_post_type( 'landing_page', $args );
+}
+add_action( 'init', 'codex_register_cpt_landing_page', 0 );`
+},
+{
+  id: 'core-shortcode', cat: 'core',
+  title: 'Button Shortcode',
+  desc: 'Create a reusable [cta_button] shortcode for embedding high-converting buttons in standard WP editors.',
+  tags: ['Core', 'Shortcode', 'Marketing'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-family:var(--font-mono); font-size:0.75rem; color:var(--text-muted); margin-bottom:12px">[cta_button link="/checkout"]</div>
+      <div class="mock-btn" style="display:inline-block">Click Here</div>
+    </div>
+  `,
+  code: `/**
+ * Button Shortcode: [cta_button link="url" text="Click Here" color="blue"]
+ */
+function codex_cta_button_shortcode( $atts ) {
+    // Extract attributes and set defaults
+    $atts = shortcode_atts( array(
+        'link'  => '#',
+        'text'  => 'Click Here',
+        'color' => '#ff2a6d'
+    ), $atts, 'cta_button' );
+
+    // Build the output safely
+    $url   = esc_url( $atts['link'] );
+    $label = esc_html( $atts['text'] );
+    $bg    = esc_attr( $atts['color'] );
+
+    $output = sprintf(
+        '<a href="%s" style="background-color:%s; color:#fff; padding:12px 24px; border-radius:6px; text-decoration:none; display:inline-block; font-weight:bold; box-shadow:0 4px 15px rgba(255,42,109,0.3);">%s</a>',
+        $url, $bg, $label
+    );
+
+    return $output;
+}
+add_shortcode( 'cta_button', 'codex_cta_button_shortcode' );`
+},
+{
+  id: 'core-excerpt-length', cat: 'core',
+  title: 'Custom Excerpt Length',
+  desc: 'Change the default WordPress excerpt length from 55 words to a custom amount (e.g., 20 words for grid layouts).',
+  tags: ['Core', 'Blog', 'Layout'],
+  previewHTML: `
+    <div style="text-align:center">
+      <div style="font-size:1.5rem; font-weight:700; color:var(--cyan)">20 Words</div>
+      <div style="font-size:0.8rem; color:var(--text-muted); margin-top:4px">Perfect for card grids.</div>
+    </div>
+  `,
+  code: `/**
+ * Change excerpt length to 20 words
+ */
+add_filter( 'excerpt_length', 'codex_custom_excerpt_length', 999 );
+function codex_custom_excerpt_length( $length ) {
+    return 20;
+}
+
+/**
+ * Change the excerpt read more "..." string
+ */
+add_filter('excerpt_more', 'codex_new_excerpt_more');
+function codex_new_excerpt_more($more) {
+    return '... <a class="read-more" href="' . get_permalink(get_the_ID()) . '">Read More</a>';
+}`
+}
+
+];
+
+/* ════ RENDER CARDS ════ */
+function renderSnippets(filtered = snippets) {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  filtered.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    
+    // Category Badge text formatting
+    const catLabels = {
+      'woocommerce': 'WooCommerce',
+      'performance': 'Performance',
+      'security': 'Security',
+      'marketing': 'SEO & Marketing',
+      'admin': 'Admin & UI',
+      'core': 'WP Core'
+    };
+
+    card.innerHTML = `
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">${s.title}</h3>
+          <p class="card-desc">${s.desc}</p>
+        </div>
+        <span class="card-badge">${catLabels[s.cat] || s.cat}</span>
+      </div>
+      <div class="preview-area">
+        ${s.previewHTML}
+      </div>
+      <div class="card-actions">
+        <button class="action-btn btn-view" onclick="toggleCode(this)">Show Code</button>
+        <button class="action-btn btn-copy" onclick="copyCode(this, \`${escapeCode(s.code)}\`)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          Copy PHP
+        </button>
+      </div>
+      <div class="code-container">
+        <pre>${syntaxHighlightPHP(s.code)}</pre>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+/* ════ UTILS ════ */
+function escapeCode(code) {
+  return code.replace(/\\/g,'\\\\').replace(/`/g,'\\`').replace(/\$/g,'\\$');
+}
+
+// Dark Theme PHP Syntax Highlighting
+function syntaxHighlightPHP(code) {
+  return code
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    // Comments (must go first)
+    .replace(/(\/\*[\s\S]*?\*\/|\/\/.*)/g, '<span class="cm">$1</span>')
+    // Strings
+    .replace(/(['"`])([\s\S]*?)\1/g, '<span class="str">$1$2$1</span>')
+    // Variables (PHP starts with $)
+    .replace(/(\$[a-zA-Z_\x7f-\xff][a-zA-Z0-9_\x7f-\xff]*)/g, '<span class="var">$1</span>')
+    // Core functions and structural keywords
+    .replace(/\b(function|return|if|else|add_action|add_filter|remove_action|remove_filter|array|echo|true|false|unset|foreach|break|isset|empty|define|defined)\b/g, '<span class="kw">$1</span>')
+    // Generic WP functions (rudimentary match for lowercase words with underscores followed by parenthesis)
+    .replace(/\b([a-z_]+)(?=\()/g, '<span class="fn">$1</span>')
+    // Numbers
+    .replace(/\b(\d+)\b/g, '<span class="num">$1</span>');
+}
+
+function copyCode(btn, code) {
+  const clean = code.replace(/\\`/g,'`').replace(/\\\$/g,'$').replace(/\\\\/g,'\\');
+  navigator.clipboard.writeText(clean).then(() => {
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { 
+      btn.innerHTML = originalText; 
+      btn.classList.remove('copied'); 
+    }, 2000);
+  });
+}
+
+function toggleCode(btn) {
+  const panel = btn.closest('.card').querySelector('.code-container');
+  panel.classList.toggle('open');
+  btn.textContent = panel.classList.contains('open') ? 'Hide Code' : 'Show Code';
+}
+
+/* ════ FILTER & SEARCH ════ */
+function filterCat(cat, btn) {
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = cat === 'all' ? snippets : snippets.filter(s => s.cat === cat);
+  renderSnippets(filtered);
+}
+
+function handleSearch(query) {
+  const q = query.toLowerCase().trim();
+  const filtered = q
+    ? snippets.filter(s =>
+        s.title.toLowerCase().includes(q) ||
+        s.desc.toLowerCase().includes(q) ||
+        s.tags.some(t => t.toLowerCase().includes(q)) ||
+        s.code.toLowerCase().includes(q)
+      )
+    : document.querySelector('.cat-btn.active').textContent.toLowerCase().includes('all') 
+      ? snippets 
+      : snippets.filter(s => s.cat === document.querySelector('.cat-btn.active').getAttribute('onclick').match(/'([^']+)'/)[1]);
+  renderSnippets(filtered);
+}
+
+function updateCounts() {
+  document.getElementById('count-all').textContent = snippets.length;
+  const cats = ['woocommerce', 'performance', 'security', 'marketing', 'admin', 'core'];
+  cats.forEach(c => {
+    document.getElementById(`count-${c}`).textContent = snippets.filter(s => s.cat === c).length;
+  });
+}
+
+// Init
+updateCounts();
+renderSnippets();
+</script>
+</body>
+</html>
